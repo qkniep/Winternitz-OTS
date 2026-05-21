@@ -79,8 +79,7 @@ impl Wots {
 
         // Convert Checksum to base w and sign as well
         let log_2_w = f64::log2(self.w as f64).round() as usize;
-        let max_cksum_value = f64::log2((length * (self.w - 1)) as f64).round();
-        let len_2 = f64::floor(max_cksum_value / log_2_w as f64) as usize + 1;
+        let len_2 = checksum_len_2(length, self.w);
         checksum = checksum << (8 - ((len_2 * log_2_w) % 8));
         for i in 0..len_2 {
             let symbol = (checksum >> (log_2_w * (len_2 - 1 - i))) % self.w;
@@ -191,8 +190,7 @@ impl WotsSignature {
 
         // Convert Checksum to base w and compare with PK as well
         let log_2_w = f64::log2(16 as f64).round() as usize;
-        let max_cksum_value = f64::log2((length * (16 - 1)) as f64).round();
-        let len_2 = f64::floor(max_cksum_value / log_2_w as f64) as usize + 1;
+        let len_2 = checksum_len_2(length, 16);
         checksum = checksum << (8 - ((len_2 * log_2_w) % 8));
         for i in 0..len_2 {
             let cycle: usize = (checksum >> (log_2_w * (len_2 - 1 - i))) % 16;
@@ -282,6 +280,12 @@ fn blake_hash(s: String, w: usize) -> String {
     return hex::encode_upper(blake);
 }
 
+// Number of base-w checksum symbols: floor(log2(len * (w - 1)) / log2(w)) + 1.
+// The logs are divided *before* flooring; rounding log2(len * (w - 1)) first overcounts len_2.
+fn checksum_len_2(length: usize, w: usize) -> usize {
+    f64::floor(f64::log2((length * (w - 1)) as f64) / f64::log2(w as f64)) as usize + 1
+}
+
 /// # Generate Default W-OTS Keypair
 /// This function is the main function that allows you to generate a W-OTS Keypair used to sign up to 32bytes (256bits) and constructs the Wots struct.
 /// - w: Winternitz Parameter (16)
@@ -296,9 +300,7 @@ pub fn generate_wots() -> Wots {
     let mut sk: Vec<String> = vec![];
     let mut pk: Vec<String> = vec![];
 
-    let log_2_w = f64::log2(16 as f64).round() as usize;
-    let max_cksum_value = f64::log2((64 * (16 - 1)) as f64).round();
-    let len_2 = f64::floor(max_cksum_value / log_2_w as f64) as usize + 1;
+    let len_2 = checksum_len_2(64, 16);
 
     for _i in 0..64 + len_2 {
         // Generate Secret Key and Encode In Hexadecimal as a String
