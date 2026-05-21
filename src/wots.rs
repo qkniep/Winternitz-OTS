@@ -81,7 +81,6 @@ impl Wots {
         let log_2_w = f64::log2(self.w as f64).round() as usize;
         let max_cksum_value = f64::log2((length * (self.w - 1)) as f64).round();
         let len_2 = f64::floor(max_cksum_value / log_2_w as f64) as usize + 1;
-        checksum = checksum << (8 - ((len_2 * log_2_w) % 8));
         for i in 0..len_2 {
             let symbol = (checksum >> (log_2_w * (len_2 - 1 - i))) % self.w;
             let sig: String = blake_hash(self.sk[length + i].clone(), symbol);
@@ -193,7 +192,6 @@ impl WotsSignature {
         let log_2_w = f64::log2(16 as f64).round() as usize;
         let max_cksum_value = f64::log2((length * (16 - 1)) as f64).round();
         let len_2 = f64::floor(max_cksum_value / log_2_w as f64) as usize + 1;
-        checksum = checksum << (8 - ((len_2 * log_2_w) % 8));
         for i in 0..len_2 {
             let cycle: usize = (checksum >> (log_2_w * (len_2 - 1 - i))) % 16;
             let blake: String = blake_hash(self.signature[length + i].clone(), 16 - cycle);
